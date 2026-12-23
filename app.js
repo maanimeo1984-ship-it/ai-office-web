@@ -63,7 +63,10 @@ async function onGoogleCredential(response) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id_token: response.credential }),
     });
-    if (!resp.ok) throw new Error("허용되지 않은 계정이거나 로그인에 실패했습니다.");
+    if (!resp.ok) {
+      const errData = await resp.json().catch(() => ({}));
+      throw new Error(errData.detail ? `${errData.detail} (${resp.status})` : `로그인 실패 (${resp.status})`);
+    }
     const data = await resp.json();
     sessionToken = data.session_token;
     sessionStorage.setItem("ai-office-session", sessionToken);
